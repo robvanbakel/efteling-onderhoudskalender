@@ -11,6 +11,9 @@ importers:
       '@react-email/components':
         specifier: ^0.0.31
         version: 0.0.31(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@robvanbakel/ping':
+        specifier: ^0.2.0
+        version: 0.2.0
       axios:
         specifier: ^1.14.0
         version: 1.14.0(debug@4.4.3(supports-color@7.2.0))
@@ -1035,6 +1038,11 @@ packages:
     deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
     peerDependencies:
       react: ^18.0 || ^19.0 || ^19.0.0-rc
+
+  '@robvanbakel/ping@0.2.0':
+    resolution: {integrity: sha512-j6HcGSCdl0NQ5CKeqESWqD4TIgE2JIfRNBkrjBtK6w8t3KpdTCkMS0KCBlZ4WDSmtgjL8EXyQp1FGNv0a1jM+w==}
+    engines: {node: '>=20.19'}
+    hasBin: true
 
   '@rollup/rollup-android-arm-eabi@4.60.1':
     resolution: {integrity: sha512-d6FinEBLdIiK+1uACUttJKfgZREXrF0Qc2SmLII7W2AD8FfiZ9Wjd+rD/iRuf5s5dWrr1GgwXCvPqOuDquOowA==}
@@ -3778,6 +3786,8 @@ snapshots:
   '@react-email/text@0.0.11(react@19.2.4)':
     dependencies:
       react: 19.2.4
+
+  '@robvanbakel/ping@0.2.0': {}
 
   '@rollup/rollup-android-arm-eabi@4.60.1':
     optional: true

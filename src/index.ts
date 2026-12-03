@@ -1,22 +1,54 @@
 import type { KVNamespace } from "@cloudflare/workers-types";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 
 import { differenceInMinutes } from "date-fns";
 import { fetchData } from "./utils/fetchData";
 import { generateIcs } from "./utils/generateIcs";
-import { appendStatus } from "./utils/appendStatus";
+import { appendStatus, type Item, type Status } from "./utils/appendStatus";
 import { sendNotification } from "./utils/sendNotification.tsx";
+import { errorMessage, notifyPing } from "./utils/notifyPing";
 
 const MAX_CACHE_AGE_IN_MINUTES = 60;
 const CACHE_STORE = "efteling-onderhoudskalender-cache";
 
-const app = new Hono<{
+type Env = {
   Bindings: {
     [CACHE_STORE]: KVNamespace<"attractions">;
     RESEND_API_KEY: string;
     NOTIFICATION_TO: string;
+    PING_API_KEY?: string;
   };
-}>();
+};
+
+const app = new Hono<Env>();
+
+const loadAttractions = async (c: Context<Env>) => {
+  try {
+    return await fetchData({ cacheStore: c.env[CACHE_STORE] });
+  } catch (error) {
+    c.executionCtx.waitUntil(
+      notifyPing(c.env.PING_API_KEY, {
+        type: "error",
+        title: "Fetching the calendar data failed",
+        message: errorMessage(error),
+        // At most one alert per hour while the Efteling site keeps failing.
+        dedupeKey: "fetch-error",
+      }),
+    );
+    throw error;
+  }
+};
+
+const summarizeChanges = (changes: (Item & { status?: Status })[]) =>
+  changes
+    .map(
+      ({ status, name, from, to }) =>
+        `${status}: ${name} (${from ?? "?"} – ${to})`,
+    )
+    .join("\n");
+
+const countStatus = (changes: (Item & { status?: Status })[], status: Status) =>
+  String(changes.filter((item) => item.status === status).length);
 
 app.get("/feed", async (c) => {
   const feedCache = await c.env[CACHE_STORE].get<{
@@ -30,7 +62,7 @@ app.get("/feed", async (c) => {
   }>("attractions", "json");
 
   if (!feedCache) {
-    const attractions = await fetchData({ cacheStore: c.env[CACHE_STORE] });
+    const attractions = await loadAttractions(c);
 
     const icsString = generateIcs(attractions);
     return c.body(icsString);
@@ -43,21 +75,48 @@ app.get("/feed", async (c) => {
     return c.body(icsString);
   }
 
-  const attractions = await fetchData({ cacheStore: c.env[CACHE_STORE] });
+  const attractions = await loadAttractions(c);
 
   const attractionsWithStatus = appendStatus(feedCache.data, attractions);
-  const hasChanges = attractionsWithStatus.some(({ status }) => !!status);
+  const changes = attractionsWithStatus.filter(({ status }) => !!status);
 
-  if (hasChanges) {
+  if (changes.length > 0) {
+    const summary = summarizeChanges(changes);
+
     try {
-      await sendNotification(
+      const email = await sendNotification(
         c.env.RESEND_API_KEY,
         c.env.NOTIFICATION_TO,
         attractionsWithStatus,
       );
+
+      c.executionCtx.waitUntil(
+        notifyPing(c.env.PING_API_KEY, {
+          type: "success",
+          title: "Notification email sent",
+          message: summary.slice(0, 4000),
+          data: {
+            added: countStatus(changes, "ADDED"),
+            updated: countStatus(changes, "UPDATED"),
+            removed: countStatus(changes, "REMOVED"),
+            ...(email?.id ? { emailId: email.id } : {}),
+          },
+        }),
+      );
     } catch (error) {
-      // Still serve the feed: a failed email must not break the calendar.
+      // The cache already holds the new data, so this change will not be
+      // detected again: the summary in the alert is the only record of it.
       console.error("Sending the notification email failed:", error);
+      c.executionCtx.waitUntil(
+        notifyPing(c.env.PING_API_KEY, {
+          type: "error",
+          title: "Sending the notification email failed",
+          message: `${errorMessage(error)}\n\nChanges:\n${summary}`.slice(
+            0,
+            4000,
+          ),
+        }),
+      );
     }
   }
 
