@@ -9,9 +9,9 @@
     "test": "vitest"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260405.1",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
     "eslint": "^8.57.1",
@@ -19,8 +19,8 @@
     "eslint-config-airbnb-typescript": "^18.0.0",
     "eslint-config-prettier": "^9.1.2",
     "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-prettier": "^5.5.5",
-    "prettier": "^3.8.1",
+    "eslint-plugin-prettier": "^5.5.7",
+    "prettier": "^3.10.1",
     "react-email": "^3.0.7",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
@@ -28,12 +28,12 @@
   "dependencies": {
     "@react-email/components": "^0.0.31",
     "@robvanbakel/ping": "^0.2.0",
-    "axios": "^1.14.0",
+    "axios": "^1.21.1",
     "cheerio": "^1.2.0",
-    "date-fns": "^4.1.0",
-    "hono": "^4.12.10",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "date-fns": "^4.4.0",
+    "hono": "^4.13.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "resend": "^4.8.0",
     "wrangler": "^4.170.0"
   }
