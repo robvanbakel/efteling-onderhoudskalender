@@ -49,11 +49,16 @@ app.get("/feed", async (c) => {
   const hasChanges = attractionsWithStatus.some(({ status }) => !!status);
 
   if (hasChanges) {
-    await sendNotification(
-      c.env.RESEND_API_KEY,
-      c.env.NOTIFICATION_TO,
-      attractionsWithStatus,
-    );
+    try {
+      await sendNotification(
+        c.env.RESEND_API_KEY,
+        c.env.NOTIFICATION_TO,
+        attractionsWithStatus,
+      );
+    } catch (error) {
+      // Still serve the feed: a failed email must not break the calendar.
+      console.error("Sending the notification email failed:", error);
+    }
   }
 
   const icsString = generateIcs(attractions);

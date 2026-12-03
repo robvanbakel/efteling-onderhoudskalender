@@ -11,11 +11,18 @@ export const sendNotification = async (
 ) => {
   const resend = new Resend(resendApiKey);
 
-  await resend.emails.send({
+  // Resend reports API errors in the result instead of throwing.
+  const { data, error } = await resend.emails.send({
     from: "Rob van Bakel <ping@robvanbakel.com>",
     replyTo: "info@robvanbakel.com",
     to: receiverTo,
     subject: "Update: Efteling Onderhoudskalender",
     react: <DefaultTemplate attractions={attractionsWithStatus} />,
   });
+
+  if (error) {
+    throw new Error(`Resend: ${error.name}: ${error.message}`);
+  }
+
+  return data;
 };
