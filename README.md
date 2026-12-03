@@ -1,10 +1,10 @@
 # Efteling Onderhoudskalender
 
-Deze tool laat je je abonneren op de Efteling Onderhoudskalender is je agenda.
+This tool lets user subscribe to the Efteling Onderhoudskalendar in their calendar client.
 
 ### Endpoints
 
-- `/feed`: Gebruik dit endpoint om de kalender te importeren in je kalenderapp
+- `/feed`: Use this endpoint to import the calendar feed to your calendar client
 
 # Development
 
