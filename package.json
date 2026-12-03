@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "start": "wrangler dev",
+    "email": "email dev --dir src/emails",
     "deploy": "wrangler deploy",
     "test": "vitest"
   },

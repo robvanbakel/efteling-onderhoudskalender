@@ -84,3 +84,36 @@ export default function DefaultTemplate({
     </Html>
   );
 }
+
+// Sample data for the React Email preview (`pnpm email`).
+DefaultTemplate.PreviewProps = {
+  attractions: [
+    {
+      name: "Baron 1898",
+      period: "6 januari t/m 28 maart 2025",
+      from: "2025-01-06",
+      to: "2025-03-28",
+      status: "ADDED",
+    },
+    {
+      name: "Python",
+      period: "t/m 14 februari 2025",
+      from: null,
+      to: "2025-02-14",
+      status: "UPDATED",
+    },
+    {
+      name: "Vogel Rok",
+      period: "13 januari t/m 7 februari 2025",
+      from: "2025-01-13",
+      to: "2025-02-07",
+    },
+    {
+      name: "Joris en de Draak",
+      period: "26 maart 2025",
+      from: "2025-03-26",
+      to: "2025-03-26",
+      status: "REMOVED",
+    },
+  ],
+};
